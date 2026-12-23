@@ -1,0 +1,132 @@
+import type { FormEvent } from "react";
+import type { Location } from "react-router-dom";
+import type { ApiError, AuthData, FieldChange } from "../types";
+import { useState } from "react";
+import axios from "../api/axios";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
+import { toast } from "react-toastify";
+import { validateEmail } from "../utils/validators";
+import "react-toastify/dist/ReactToastify.css";
+import { useTranslation } from "react-i18next";
+import InputField from "./InputField";
+
+function Login() {
+  const { t } = useTranslation();
+
+  // Hook do przechowywania danych użytkownika
+  const { setUserData } = useAuth();
+
+  // Hook do nawigacji
+  const navigate = useNavigate();
+
+  // Hook do przechowywania informacji o lokalizacji
+  const location = useLocation();
+
+  // Pobranie ścieżki, z której użytkownik próbował wejść na stronę logowania
+  const { from } = (location.state as { from: Location } | null) || {
+    from: { pathname: "/profile" },
+  };
+
+  // Hooki do przechowywania danych formularza i błędów
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+  });
+  const [error, setError] = useState("");
+  const [emailError, setEmailError] = useState("");
+
+  // Funkcja do obsługi zdarzenia submit
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+
+    try {
+      // Wysłanie zapytania do serwera
+      const response = await axios.post<AuthData>(
+        "/auth/login",
+        JSON.stringify({ email: formData.email, password: formData.password }),
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+          withCredentials: true,
+        }
+      );
+
+      // Pobranie tokenu z odpowiedzi serwera i zapisanie go w kontekście
+      setUserData(response.data);
+
+      // Usunięcie błędów i przekierowanie na stronę z informacjami o użytkowniku
+      setError("");
+      setFormData({ email: "", password: "" });
+      toast.success(t("loginSuccess"));
+      navigate(from, { replace: true });
+    } catch (error) {
+      const { response } = error as ApiError;
+      if (error && !response) {
+        setError(t("noServerResponse"));
+      } else if (response!.status === 400) {
+        setError(t("emailOrPasswordNotGiven"));
+      } else if (response!.status === 401) {
+        setError(t("emailOrPasswordIncorrect"));
+      } else {
+        setError(t("loginError"));
+      }
+    }
+  };
+
+  const handleChange = (e: FieldChange) => {
+    const { name, value } = e.target;
+    setFormData((prevData) => ({
+      ...prevData,
+      [name]: value,
+    }));
+
+    if (name === "email") {
+      setEmailError(validateEmail(value));
+    }
+  };
+
+  return (
+    <div className="login-container">
+      <h1 className="login-text">{t("loggingIn")}</h1>
+      <form onSubmit={handleSubmit}>
+        <InputField
+          label={t("email")}
+          type="email"
+          name="email"
+          value={formData.email}
+          onChange={handleChange}
+          error={emailError}
+          required={true}
+          autoComplete={"email"}
+          placeholder={t("enterEmail")}
+        />
+
+        <InputField
+          label={t("password")}
+          type="password"
+          name="password"
+          value={formData.password}
+          onChange={handleChange}
+          required={true}
+          autoComplete={"current-password"}
+          placeholder={t("enterPassword")}
+        />
+        <div className="form-group">
+          <Link to="/register">{t("register")}</Link>
+        </div>
+        <button
+          className="login-button"
+          type="submit"
+          disabled={!formData.email || !formData.password || emailError !== ""}
+        >
+          {t("login")}
+        </button>
+        {error && <p className="error">{t(error)}</p>}
+      </form>
+    </div>
+  );
+}
+
+export default Login;
