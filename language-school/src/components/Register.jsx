@@ -130,7 +130,7 @@ function Register() {
         }));
         break;
       case "password":
-      case "confirmPassword":
+      case "confirmPassword": {
         const newPassword = name === "password" ? value : formData.password;
         const newConfirmPassword =
           name === "confirmPassword" ? value : formData.confirmPassword;
@@ -150,6 +150,7 @@ function Register() {
           ),
         }));
         break;
+      }
       case "dateOfBirth":
         setErrors((prev) => ({
           ...prev,
