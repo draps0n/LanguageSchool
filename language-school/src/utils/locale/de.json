@@ -179,6 +179,8 @@
   "roleNotChosen": "Keine Rolle ausgewählt.",
   "userRegisterSuccess": "Benutzer hat sich erfolgreich registriert!",
   "userRegisterError": "Bei der Benutzerregistrierung ist ein Fehler aufgetreten.",
+  "userRegistrationTitle": "Benutzerregistrierung",
+  "userEditTitle": "Benutzer bearbeiten",
   "registerUser": "Registrieren Sie einen Benutzer",
   "Nauczyciel": "Lehrer",
   "Pracownik administracyjny": "Verwaltungsmitarbeiter",

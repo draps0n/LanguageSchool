@@ -179,6 +179,8 @@
   "roleNotChosen": "Nie wybrano roli.",
   "userRegisterSuccess": "Użytkownik zarejestrowany pomyślnie!",
   "userRegisterError": "Wystąpił błąd podczas rejestracji użytkownika.",
+  "userRegistrationTitle": "Rejestracja użytkownika",
+  "userEditTitle": "Edycja użytkownika",
   "registerUser": "Zarejestruj użytkownika",
   "Nauczyciel": "Nauczyciel",
   "Pracownik administracyjny": "Pracownik Administracyjny",

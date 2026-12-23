@@ -340,7 +340,7 @@ function UserForm({ isRegistration }: { isRegistration: boolean }) {
         toast.error(t("roleNotChosen"));
         setErrors({
           ...errors,
-          role: "Musisz wybrać rolę nowego użytkownika",
+          role: "roleNotChosen",
         });
         return;
       }
@@ -364,7 +364,7 @@ function UserForm({ isRegistration }: { isRegistration: boolean }) {
   return (
     <div>
       <h1>
-        {isRegistration ? "Rejestracja użytkownika" : "Edycja użytkownika"}
+        {isRegistration ? t("userRegistrationTitle") : t("userEditTitle")}
       </h1>
       <form onSubmit={handleSubmit}>
         <InputField
