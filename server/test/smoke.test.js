@@ -289,3 +289,10 @@ test("accepting applications does not overfill a group", async () => {
     await call("DELETE", "/users/profile", { as });
   }
 });
+
+test("requests without a body are rejected as invalid", async () => {
+  for (const url of ["/auth/login", "/auth/register"]) {
+    const response = await fetch(api + url, { method: "POST" });
+    assert.equal(response.status, 400, url);
+  }
+});

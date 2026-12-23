@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import InputField from "./InputField";
 import InputTextArea from "./InputTextArea";
 import { useParams } from "react-router-dom";
@@ -192,7 +192,7 @@ function UserForm({ isRegistration }) {
     e.preventDefault();
 
     if (!isRegistration) {
-      let toSend = {};
+      let toSend;
 
       if (user.roleId === roles.STUDENT) {
         const validationResult = validateStudentDiscount(formData.discount);

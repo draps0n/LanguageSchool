@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaEdit, FaTrash, FaAngleLeft } from "react-icons/fa";
 import useAxiosAuth from "../hooks/useAxiosAuth";

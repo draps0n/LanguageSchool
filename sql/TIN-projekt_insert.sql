@@ -1,3 +1,5 @@
+SET NAMES utf8mb4;
+
 INSERT INTO Jezyk (nazwa, skrot)
 VALUES
 ('angielski', 'en'),
