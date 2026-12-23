@@ -7,7 +7,7 @@ const verifyJWT = require("./middlewares/verifyJWTMiddleware");
 const cookieParser = require("cookie-parser");
 
 const app = express();
-const port = 5000;
+const port = process.env.PORT || 5000;
 
 // Funkcja startująca serwer
 const startServer = async () => {

@@ -1,0 +1,18 @@
+services:
+  db:
+    image: mysql:8.0
+    command: --lower-case-table-names=1 --character-set-server=utf8mb4 --skip-character-set-client-handshake
+    environment:
+      MYSQL_ROOT_PASSWORD: admin
+      MYSQL_DATABASE: language_school
+    ports:
+      - "127.0.0.1:3306:3306"
+    tmpfs:
+      - /var/lib/mysql
+    volumes:
+      - ./sql/TIN-projekt_create.sql:/docker-entrypoint-initdb.d/1-create.sql:ro
+      - ./sql/TIN-projekt_insert.sql:/docker-entrypoint-initdb.d/2-insert.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-padmin"]
+      interval: 3s
+      retries: 40
