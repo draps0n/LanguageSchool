@@ -84,7 +84,10 @@ test("login, refresh and logout", async () => {
   const response = await login("admin", "az@o.pl");
   assert.equal(response.status, 200);
   const { cookie } = response;
-  assert.equal((await call("GET", "/auth/refresh", { cookie })).status, 200);
+  const refreshed = await call("GET", "/auth/refresh", { cookie });
+  assert.equal(refreshed.status, 200);
+  assert.equal(refreshed.data.userId, response.data.userId);
+  assert.equal(refreshed.data.roleId, response.data.roleId);
   assert.equal((await call("GET", "/auth/logout", { cookie })).status, 200);
   assert.equal((await call("GET", "/auth/refresh", { cookie })).status, 403);
 

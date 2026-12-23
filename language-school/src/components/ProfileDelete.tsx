@@ -1,5 +1,5 @@
 import type { ApiError } from "../types";
-import { useState } from "react";
+import { startTransition, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useAxiosAuth from "../hooks/useAxiosAuth";
 import useAuth from "../hooks/useAuth";
@@ -18,9 +18,12 @@ function ProfileDelete() {
       const response = await axios.delete("/users/profile");
 
       if (response.status === 200) {
-        setUserData(null);
+        startTransition(() => {
+          setUserData(null);
+          navigate("/");
+        });
+
         toast.success(t("accountDeleted"));
-        navigate("/");
       } else {
         throw new Error(t("accountDeleteError"));
       }

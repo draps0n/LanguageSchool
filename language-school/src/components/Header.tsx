@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { startTransition, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "../api/axios";
 import { useAuth } from "../hooks/useAuth";
@@ -41,14 +41,14 @@ function Header() {
       // Zapytanie do serwera o wylogowanie
       await axios.get("/auth/logout", { withCredentials: true });
 
-      // Aktualizacja danych użytkownika
-      setUserData(null);
+      // Aktualizacja danych użytkownika i przekierowanie na stronę główną
+      startTransition(() => {
+        setUserData(null);
+        navigate("/");
+      });
 
       // Wyświetlenie komunikatu o wylogowaniu
       toast.info(t("logoutSuccess"));
-
-      // Przekierowanie na stronę główną
-      navigate("/");
     } catch (error) {
       console.error(error);
       toast.error(t("logoutError"));
@@ -68,7 +68,7 @@ function Header() {
       <header className="App-header">
         <nav>
           <div className="logo-container">
-            <img src="/favicon.ico" alt="Logo" className="logo" />
+            <img src="/logo.svg" alt="Logo" className="logo" />
             <span className="logo-text">{t("title")}</span>
             <select
               className="page-language-select"

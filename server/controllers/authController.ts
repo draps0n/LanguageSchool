@@ -210,7 +210,11 @@ const handleRefreshToken = async (req: Request, res: Response) => {
       }
     );
 
-    res.status(200).send({ accessToken });
+    res.status(200).send({
+      accessToken,
+      userId: fetchedUser.id,
+      roleId: fetchedUser.role,
+    });
   } catch (error) {
     return res.status(401).send("Invalid refresh token");
   }
