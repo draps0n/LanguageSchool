@@ -118,4 +118,4 @@ npm --prefix server test
 docker compose down
 ```
 
-Port backendu można zmienić zmienną `PORT`, a adres API we frontendzie zmienną `REACT_APP_API_URL`.
+Port backendu można zmienić zmienną `PORT`, a adres API we frontendzie zmienną `VITE_API_URL`.
