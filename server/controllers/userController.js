@@ -108,13 +108,17 @@ const updateUser = async (req, res) => {
     return res.status(404).json({ message: "Employee not found" });
   }
 
-  if (user.name.length < 3 || user.name.length > 50) {
+  if (typeof name !== "string" || name.length < 3 || name.length > 50) {
     return res
       .status(400)
       .json({ message: "Name must be between 3 and 50 characters" });
   }
 
-  if (user.lastName.length < 3 || user.lastName.length > 50) {
+  if (
+    typeof lastName !== "string" ||
+    lastName.length < 3 ||
+    lastName.length > 50
+  ) {
     return res
       .status(400)
       .json({ message: "Last name must be between 3 and 50 characters" });
@@ -144,7 +148,8 @@ const updateUser = async (req, res) => {
   }
 
   if (
-    req.roleId === getRoles().STUDENT &&
+    req.roleId === getRoles().KURSANT &&
+    description !== undefined &&
     (description.length < 10 || description.length > 200)
   ) {
     return res
@@ -153,7 +158,8 @@ const updateUser = async (req, res) => {
   }
 
   if (
-    req.roleId === getRoles().EMPLOYEE &&
+    req.roleId === getRoles().PRACOWNIK_ADMINISTRACYJNY &&
+    salary !== undefined &&
     (salary < 0 || salary > 100000 || isNaN(salary))
   ) {
     return res.status(400).send("Salary must be a number between 0 and 100000");

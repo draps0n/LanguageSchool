@@ -507,6 +507,15 @@ const reviewApplication = async (req, res) => {
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
+
+    if (
+      newStatus === applicationStates.ACCEPTED &&
+      !(await groupModel.hasFreePlace(fetchedApplication.groupId, connection))
+    ) {
+      await connection.rollback();
+      return res.status(409).json({ message: "Group is full" });
+    }
+
     await applicationModel.updateApplicationByEmployee(
       applicationUpdate,
       connection

@@ -200,3 +200,92 @@ test("admin creates, updates and deletes a group", async () => {
   assert.equal(fetched.data.group.places, 12);
   assert.equal((await call("DELETE", url, { as: "admin" })).status, 200);
 });
+
+const startDate = () =>
+  new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+test("profile update validates the submitted data", async () => {
+  const update = async (as, changes) => {
+    const { data } = await call("GET", "/users/profile", { as });
+    const body = {
+      name: data.name,
+      lastName: data.lastName,
+      email: data.email,
+      dateOfBirth: data.dateOfBirth.slice(0, 10),
+      description: data.description,
+      salary: data.salary,
+      ...changes,
+    };
+    return (await call("PUT", "/users/profile", { as, body })).status;
+  };
+
+  assert.equal(await update("student", {}), 200);
+  assert.equal(await update("admin", {}), 200);
+  assert.equal(await update("student", { name: "A" }), 400);
+  assert.equal(await update("student", { lastName: "x".repeat(51) }), 400);
+  assert.equal(await update("student", { name: undefined }), 400);
+  assert.equal(await update("student", { description: "krótki" }), 400);
+  assert.equal(await update("admin", { salary: -1 }), 400);
+  assert.equal(await update("admin", { salary: "dużo" }), 400);
+});
+
+test("accepting applications does not overfill a group", async () => {
+  const created = await call("POST", "/groups", {
+    as: "admin",
+    body: {
+      places: 6,
+      price: 100,
+      description: "Mała grupa",
+      levelId: 1,
+      day: "sroda",
+      startTime: "12:00",
+      endTime: "13:00",
+      teacherId: 7,
+      languageId: 1,
+    },
+  });
+  const { groupId } = created.data;
+
+  const students = [];
+  for (let i = 0; i < 7; i++) {
+    const as = `full${i}`;
+    const email = `${as}@o.pl`;
+    await call("POST", "/auth/register", {
+      body: {
+        name: "Test",
+        lastName: "Testowy",
+        email,
+        dateOfBirth: "1990-01-01",
+        password,
+        description: "Konto testowe do limitu miejsc",
+      },
+    });
+    await login(as, email);
+    await call("POST", "/applications", {
+      as,
+      body: { groupId, startDate: startDate() },
+    });
+    students.push(as);
+  }
+
+  const pending = await call("GET", `/applications/group/${groupId}?limit=10`, {
+    as: "admin",
+  });
+  const statuses = [];
+  for (const { id } of pending.data.applications) {
+    const review = await call("PUT", `/applications/${id}/review`, {
+      as: "admin",
+      body: { newStatus: 3 },
+    });
+    statuses.push(review.status);
+  }
+  assert.deepEqual(statuses, [204, 204, 204, 204, 204, 204, 409]);
+
+  const group = await call("GET", `/groups/${groupId}`, { as: "admin" });
+  assert.equal(group.data.takenPlaces, 6);
+
+  await call("DELETE", `/groups/${groupId}`, { as: "admin" });
+  for (const as of students) {
+    await call("DELETE", "/users/profile", { as });
+  }
+});

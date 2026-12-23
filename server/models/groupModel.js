@@ -265,6 +265,19 @@ const deleteGroupsMembershipsByStudentId = async (studentId, connection) => {
   );
 };
 
+const hasFreePlace = async (groupId, connection) => {
+  const [groups] = await connection.query(
+    "SELECT liczba_miejsc FROM grupa WHERE id = ? FOR UPDATE",
+    [groupId]
+  );
+  const [taken] = await connection.query(
+    "SELECT COUNT(*) as takenPlaces FROM uczestnictwo WHERE grupa = ?",
+    [groupId]
+  );
+
+  return taken[0].takenPlaces < groups[0].liczba_miejsc;
+};
+
 const addStudentToGroup = async (studentId, groupId, connection) => {
   await connection.query(
     `
@@ -401,6 +414,7 @@ module.exports = {
   getUserGroups,
   getTotalUserGroups,
   addStudentToGroup,
+  hasFreePlace,
   getUserAbsences,
   getAvailableGroupsForUser,
   getTeacherGroups,
