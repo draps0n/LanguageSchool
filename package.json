@@ -7,13 +7,17 @@
     "lint:server": "cd server && eslint --max-warnings=0 .",
     "lint:client": "npm --prefix language-school run lint",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -p server"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
     "husky": "^9.1.7",
-    "prettier": "^3.10.3"
+    "prettier": "^3.10.3",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.77.0"
   }
 }
