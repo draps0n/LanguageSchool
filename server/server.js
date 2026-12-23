@@ -2,7 +2,7 @@ const express = require("express");
 const bodyParser = require("body-parser");
 const cors = require("cors");
 const { connectDB } = require("./db/database");
-const { initializeRoles, getRoles } = require("./config/roles");
+const { initializeRoles } = require("./config/roles");
 const verifyJWT = require("./middlewares/verifyJWTMiddleware");
 const cookieParser = require("cookie-parser");
 

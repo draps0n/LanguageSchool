@@ -105,9 +105,8 @@ const deleteApplication = async (req, res) => {
   }
 
   try {
-    const fetchedApplication = await applicationModel.getApplicationById(
-      applicationId
-    );
+    const fetchedApplication =
+      await applicationModel.getApplicationById(applicationId);
 
     if (!fetchedApplication) {
       res.status(404).json({ message: "Application not found" });
@@ -173,9 +172,8 @@ const getApplicationsForUser = async (req, res) => {
       offset
     );
 
-    const totalApplications = await applicationModel.getTotalUserApplications(
-      userId
-    );
+    const totalApplications =
+      await applicationModel.getTotalUserApplications(userId);
 
     const totalPages = Math.ceil(totalApplications / limit);
     res.status(200).json({
@@ -365,9 +363,8 @@ const updateApplicationByUser = async (req, res) => {
   }
 
   try {
-    const fetchedApplication = await applicationModel.getApplicationById(
-      applicationId
-    );
+    const fetchedApplication =
+      await applicationModel.getApplicationById(applicationId);
 
     // Sprawdzenie czy aplikacja istnieje
     if (!fetchedApplication) {
@@ -458,9 +455,8 @@ const reviewApplication = async (req, res) => {
     return;
   }
 
-  const fetchedApplication = await applicationModel.getApplicationById(
-    applicationId
-  );
+  const fetchedApplication =
+    await applicationModel.getApplicationById(applicationId);
   if (!fetchedApplication) {
     res.status(404).json({ message: "Application not found" });
     return;
@@ -552,9 +548,8 @@ const getApplicationEditableData = async (req, res) => {
   }
 
   try {
-    const fetchApplication = await applicationModel.getApplicationById(
-      applicationId
-    );
+    const fetchApplication =
+      await applicationModel.getApplicationById(applicationId);
 
     if (!fetchApplication) {
       res.status(404).json({ message: "Application not found" });
@@ -566,9 +561,8 @@ const getApplicationEditableData = async (req, res) => {
       return;
     }
 
-    const application = await applicationModel.getApplicationEditableDataById(
-      applicationId
-    );
+    const application =
+      await applicationModel.getApplicationEditableDataById(applicationId);
     res.status(200).json(application);
   } catch (error) {
     console.error(error);

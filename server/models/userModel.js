@@ -54,7 +54,7 @@ const getUserByEmail = async (email) => {
     return null;
   }
 
-  user = {
+  const user = {
     id: results[0].id,
     name: results[0].imie,
     lastName: results[0].nazwisko,
@@ -91,7 +91,7 @@ const findUserById = async (id) => {
     return null;
   }
 
-  user = {
+  const user = {
     id: results[0].id,
     name: results[0].imie,
     lastName: results[0].nazwisko,
