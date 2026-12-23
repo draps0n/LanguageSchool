@@ -463,6 +463,13 @@ const getGroupStudents = async (req, res) => {
       return res.status(404).json({ message: "Group not found" });
     }
 
+    if (
+      req.roleId === getRoles().NAUCZYCIEL &&
+      fetchedGroup.teacher.id !== req.userId
+    ) {
+      return res.status(403).json({ message: "Forbidden" });
+    }
+
     let students;
     let totalStudents;
 
@@ -599,6 +606,10 @@ const updateAbsences = async (req, res) => {
     const group = await groupModel.getGroupById(groupId);
     if (!group) {
       return res.status(404).json({ message: "Group not found" });
+    }
+
+    if (group.teacher.id !== req.userId) {
+      return res.status(403).json({ message: "Forbidden" });
     }
 
     const student = await studentModel.getStudentById(studentId);
