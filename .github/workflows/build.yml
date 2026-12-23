@@ -1,7 +1,9 @@
-name: Build
+name: CI
 
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
 
 permissions:
@@ -56,3 +58,21 @@ jobs:
           cache-dependency-path: server/package-lock.json
       - run: npm ci
       - run: find . -name '*.js' -not -path './node_modules/*' -print0 | xargs -0 -n1 node --check
+
+  smoke:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+        working-directory: server
+      - run: docker compose up -d --wait
+      - run: npm test
+        working-directory: server
+      - if: failure()
+        run: docker compose logs db
