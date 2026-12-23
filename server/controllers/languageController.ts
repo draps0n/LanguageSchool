@@ -62,7 +62,7 @@ const updateLanguage = async (
   }
 
   try {
-    const fetchedLanguage = languageModel.getLanguageById(id);
+    const fetchedLanguage = await languageModel.getLanguageById(id);
     if (!fetchedLanguage) {
       return res.status(404).send("Language not found");
     }
@@ -82,7 +82,7 @@ const deleteLanguage = async (req: Request<IdParams>, res: Response) => {
   }
 
   try {
-    const fetchedLanguage = languageModel.getLanguageById(id);
+    const fetchedLanguage = await languageModel.getLanguageById(id);
     if (!fetchedLanguage) {
       return res.status(404).send("Language not found");
     }

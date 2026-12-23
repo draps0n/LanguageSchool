@@ -21,6 +21,7 @@ function InputTextArea({
   readOnly,
   error,
   rows,
+  placeholder,
 }: InputTextAreaProps) {
   const { t } = useTranslation();
   return (
@@ -34,6 +35,7 @@ function InputTextArea({
         value={value}
         onChange={onChange}
         readOnly={readOnly}
+        placeholder={placeholder}
         rows={rows as number | undefined}
         style={{
           width: "100%",

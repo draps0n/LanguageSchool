@@ -262,7 +262,7 @@ const deleteUser = async (userId: number | string) => {
 
     switch (user.roleId) {
       case getRoles().KURSANT:
-        connection.beginTransaction();
+        await connection.beginTransaction();
 
         // Usunięcie zgłoszeń kursanta
         await applicationModel.deleteApplicationsByStudentId(
@@ -277,7 +277,7 @@ const deleteUser = async (userId: number | string) => {
         await studentModel.deleteStudent(userId, connection);
         break;
       case getRoles().PRACOWNIK_ADMINISTRACYJNY:
-        connection.beginTransaction();
+        await connection.beginTransaction();
 
         // Usunięcie pracownika z rozpatrzonych zgłoszeń
         await applicationModel.updateApplicationsByEmployeeId(
@@ -296,7 +296,7 @@ const deleteUser = async (userId: number | string) => {
         }
 
         // Usunięcie języków nauczyciela
-        connection.beginTransaction();
+        await connection.beginTransaction();
         await teacherModel.deleteAllTeacherKnownLanguages(userId, connection);
 
         // Usunięcie nauczyciela
@@ -309,10 +309,10 @@ const deleteUser = async (userId: number | string) => {
 
     // Usunięcie użytkownika
     await userModel.deleteUser(userId, connection);
-    connection.commit();
+    await connection.commit();
     return { status: 200, message: "User deleted" };
   } catch (error) {
-    connection.rollback();
+    await connection.rollback();
     console.error(error);
     return { status: 500, message: "Internal server error" };
   } finally {

@@ -7,7 +7,7 @@ CREATE TABLE Grupa (
     id int  NOT NULL AUTO_INCREMENT,
     liczba_miejsc int  NOT NULL,
     opis nvarchar(250)  NOT NULL,
-    cena_zajec decimal(5,2)  NOT NULL,
+    cena_zajec decimal(6,2)  NOT NULL,
     nauczyciel int  NOT NULL,
     jezyk int  NOT NULL,
     poziom int  NOT NULL,
@@ -36,8 +36,8 @@ CREATE TABLE Kursant (
 -- Table: Nauczyciel
 CREATE TABLE Nauczyciel (
     id int  NOT NULL,
-    przepracowane_godziny decimal(4,1)  NOT NULL,
-    stawka_godzinowa decimal(4,2)  NOT NULL,
+    przepracowane_godziny decimal(5,1)  NOT NULL,
+    stawka_godzinowa decimal(6,2)  NOT NULL,
     CONSTRAINT Nauczyciel_pk PRIMARY KEY (id)
 );
 
@@ -52,7 +52,7 @@ CREATE TABLE Poziom_jezyka (
 -- Table: Pracownik_administracyjny
 CREATE TABLE Pracownik_administracyjny (
     id int  NOT NULL,
-    pensja decimal(7,2)  NOT NULL,
+    pensja decimal(8,2)  NOT NULL,
     CONSTRAINT Pracownik_administracyjny_pk PRIMARY KEY (id)
 );
 

@@ -208,6 +208,7 @@ const getApplicationsForUserToGroup = async (
     res
       .status(400)
       .json({ message: "Group ID is required and must be a number" });
+    return;
   }
 
   if (req.query.page && isNaN(Number(req.query.page))) {
@@ -494,13 +495,14 @@ const reviewApplication = async (
     return;
   }
 
-  const fetchedState = await applicationStateModel.getStateById(newStatus);
+  const status = Number(newStatus);
+  const fetchedState = await applicationStateModel.getStateById(status);
   if (!fetchedState) {
     res.status(404).json({ message: "State not found" });
     return;
   }
 
-  if (newStatus === applicationStates.PENDING) {
+  if (status === applicationStates.PENDING) {
     res.status(400).json({ message: "New status cannot be pending" });
     return;
   }
@@ -517,7 +519,7 @@ const reviewApplication = async (
 
   const applicationUpdate = {
     id: applicationId,
-    status: newStatus,
+    status,
     feedbackMessage: feedbackMessage || null,
     employeeId: userId,
   };
@@ -527,7 +529,7 @@ const reviewApplication = async (
     await connection.beginTransaction();
 
     if (
-      newStatus === applicationStates.ACCEPTED &&
+      status === applicationStates.ACCEPTED &&
       !(await groupModel.hasFreePlace(fetchedApplication.groupId, connection))
     ) {
       await connection.rollback();
@@ -539,7 +541,7 @@ const reviewApplication = async (
       connection
     );
 
-    if (newStatus === applicationStates.ACCEPTED) {
+    if (status === applicationStates.ACCEPTED) {
       await groupModel.addStudentToGroup(
         fetchedApplication.studentId,
         fetchedApplication.groupId,
