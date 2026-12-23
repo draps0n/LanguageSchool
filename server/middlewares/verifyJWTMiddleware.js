@@ -1,5 +1,5 @@
 const jwt = require("jsonwebtoken");
-require("dotenv").config();
+require("dotenv").config({ quiet: true });
 
 const verifyJWT = (req, res, next) => {
   const authHeader = req.header("Authorization");

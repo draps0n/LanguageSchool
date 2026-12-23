@@ -82,7 +82,7 @@ Poniżej prezentuję listę zaimplementowanych funkcjonalności. Dla ułatwienia
 
 ## Baza danych
 
-Serwer bazy danych to MySQL w wersji 8.0.40.0 Community Edition. Działa on na domyślnym porcie, czyli `3306`, w związku z czym port nie jest sprecyzowany po stronie backend'u. Dane połączenia są czytane ze zmiennych środowiskowych w pliku `server/.env` (`DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`); wzór znajduje się w `server/.env.example`.
+Serwer bazy danych to MySQL w wersji 9.7 LTS Community Edition. Działa on na domyślnym porcie, czyli `3306`, w związku z czym port nie jest sprecyzowany po stronie backend'u. Dane połączenia są czytane ze zmiennych środowiskowych w pliku `server/.env` (`DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`); wzór znajduje się w `server/.env.example`.
 
 Wszystkie skrypty SQL oraz diagram encji znajdują się w folderze `sql`, znajdującym bezpośrednio w przesłanym folderze.
 

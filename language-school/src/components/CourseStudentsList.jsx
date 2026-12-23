@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import useAxiosAuth from "../hooks/useAxiosAuth";
 import Loading from "./Loading";
 import CourseStudentsListItem from "./CourseStudentsListItem";

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { FaCheckCircle, FaTimesCircle, FaUsers } from "react-icons/fa";
 import applicationStates from "../constants/applicationStates";
 import InputTextArea from "./InputTextArea";

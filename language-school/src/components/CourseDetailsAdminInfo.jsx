@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import CourseStudentsList from "./CourseStudentsList";
 import { useTranslation } from "react-i18next";
 import ApplicationsList from "./ApplicationsList";

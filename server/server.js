@@ -1,5 +1,4 @@
 const express = require("express");
-const bodyParser = require("body-parser");
 const cors = require("cors");
 const { connectDB } = require("./db/database");
 const { initializeRoles } = require("./config/roles");
@@ -41,7 +40,11 @@ const startServer = async () => {
     );
 
     // Ustaw middleware do obsługi JSON
-    app.use(bodyParser.json());
+    app.use(express.json());
+    app.use((req, res, next) => {
+      req.body ??= {};
+      next();
+    });
 
     // Ustaw middleware do obsługi cookie
     app.use(cookieParser());

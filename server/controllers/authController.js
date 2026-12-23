@@ -3,7 +3,7 @@ const studentModel = require("../models/studentModel");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const { pool } = require("../db/database");
-require("dotenv").config();
+require("dotenv").config({ quiet: true });
 
 const login = async (req, res) => {
   const { email, password } = req.body;

@@ -1,7 +1,7 @@
 services:
   db:
-    image: mysql:8.0
-    command: --lower-case-table-names=1 --character-set-server=utf8mb4 --skip-character-set-client-handshake
+    image: mysql:9.7
+    command: --lower-case-table-names=1 --character-set-server=utf8mb4
     environment:
       MYSQL_ROOT_PASSWORD: admin
       MYSQL_DATABASE: language_school
