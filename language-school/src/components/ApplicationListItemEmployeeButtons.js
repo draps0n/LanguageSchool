@@ -56,8 +56,12 @@ function ApplicationListItemEmployeeButtons({
       }
     } catch (error) {
       console.error("Error while updating application: ", error);
-      toast.error(t("applicationReviewError"));
-      setGeneralError(t("applicationReviewError"));
+      const messageKey =
+        error?.response?.data?.message === "Group is full"
+          ? "groupIsFull"
+          : "applicationReviewError";
+      toast.error(t(messageKey));
+      setGeneralError(t(messageKey));
     }
   };
 
