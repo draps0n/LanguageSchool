@@ -107,3 +107,15 @@ Czasami podczas instalacji zależności dla frontendu, może pojawić się błą
 ## Praca nad kodem
 
 W katalogu głównym oraz w `server` i `language-school` należy raz uruchomić `npm install`. Instalacja w katalogu głównym włącza hook `pre-push`, który sprawdza kod ESLintem i Prettierem. Ręcznie: `npm run lint`, `npm run format`.
+
+## Smoke test API
+
+Wymaga Dockera i wolnego portu `3306`. Baza jest jednorazowa, więc po teście należy ją usunąć.
+
+```bash
+docker compose up -d --wait
+npm --prefix server test
+docker compose down
+```
+
+Port backendu można zmienić zmienną `PORT`, a adres API we frontendzie zmienną `REACT_APP_API_URL`.

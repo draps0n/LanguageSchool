@@ -1,0 +1,202 @@
+const { test, before, after } = require("node:test");
+const assert = require("node:assert/strict");
+const { spawn } = require("node:child_process");
+const path = require("node:path");
+
+const port = process.env.TEST_PORT || "5055";
+const api = `http://localhost:${port}`;
+const password = "alaALA1!";
+let server;
+const tokens = {};
+
+before(async () => {
+  server = spawn(process.execPath, ["server.js"], {
+    cwd: path.join(__dirname, ".."),
+    env: {
+      ...process.env,
+      PORT: port,
+      DB_HOST: "127.0.0.1",
+      DB_USER: "root",
+      DB_PASSWORD: "admin",
+      DB_NAME: "language_school",
+      JWT_SECRET: "test-access-secret",
+      JWT_REFRESH_SECRET: "test-refresh-secret",
+    },
+  });
+  let output = "";
+  await new Promise((resolve, reject) => {
+    server.stdout.on("data", (data) => {
+      output += data;
+      if (output.includes("Server is running")) resolve();
+    });
+    server.stderr.on("data", (data) => (output += data));
+    server.on("exit", () => reject(new Error(output)));
+  });
+});
+
+after(() => server.kill());
+
+const call = async (method, url, { as, body, cookie } = {}) => {
+  const response = await fetch(api + url, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      ...(as && { Authorization: `Bearer ${tokens[as]}` }),
+      ...(cookie && { Cookie: cookie }),
+    },
+    body: body && JSON.stringify(body),
+  });
+  const text = await response.text();
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    data = text;
+  }
+  return {
+    status: response.status,
+    data,
+    cookie: response.headers.get("set-cookie")?.split(";")[0],
+  };
+};
+
+const login = async (as, email, pass = password) => {
+  const response = await call("POST", "/auth/login", {
+    body: { email, password: pass },
+  });
+  if (response.status === 200) tokens[as] = response.data.accessToken;
+  return response;
+};
+
+test("public languages endpoint and protected routes", async () => {
+  assert.equal((await call("GET", "/languages/taught")).status, 200);
+  assert.equal((await call("GET", "/groups")).status, 401);
+});
+
+test("seed data keeps Polish characters", async () => {
+  await login("admin", "az@o.pl");
+  const users = await call("GET", "/users?page=1&limit=5", { as: "admin" });
+  assert.equal(users.data.users[1].lastName, "Drapała");
+});
+
+test("login, refresh and logout", async () => {
+  assert.equal((await login("admin", "az@o.pl", "wrong")).status, 401);
+  const response = await login("admin", "az@o.pl");
+  assert.equal(response.status, 200);
+  const { cookie } = response;
+  assert.equal((await call("GET", "/auth/refresh", { cookie })).status, 200);
+  assert.equal((await call("GET", "/auth/logout", { cookie })).status, 200);
+  assert.equal((await call("GET", "/auth/refresh", { cookie })).status, 403);
+
+  assert.equal((await login("admin", "az@o.pl")).status, 200);
+  assert.equal((await login("student", "zf@o.pl")).status, 200);
+  assert.equal((await login("teacher", "wp@o.pl")).status, 200);
+});
+
+test("lists are available to the right roles", async () => {
+  const lists = [
+    ["student", "/groups?page=1&limit=5"],
+    ["student", "/groups/available"],
+    ["student", "/groups/user"],
+    ["student", "/applications/user"],
+    ["teacher", "/groups/teacher"],
+    ["admin", "/users?page=1&limit=5"],
+    ["admin", "/applications"],
+    ["admin", "/teachers"],
+    ["admin", "/levels"],
+    ["admin", "/roles"],
+    ["admin", "/applicationStates"],
+  ];
+  for (const [as, url] of lists) {
+    assert.equal((await call("GET", url, { as })).status, 200, url);
+  }
+  assert.equal((await call("GET", "/users", { as: "student" })).status, 403);
+});
+
+test("teacher has access only to own groups", async () => {
+  const absences = (group, student) =>
+    call("PUT", `/groups/${group}/students/${student}/absences`, {
+      as: "teacher",
+      body: { increment: 1 },
+    });
+  const students = (group) =>
+    call("GET", `/groups/${group}/students`, { as: "teacher" });
+
+  assert.equal((await students(1)).status, 200);
+  assert.equal((await students(2)).status, 403);
+  assert.equal((await absences(1, 5)).status, 200);
+  assert.equal((await absences(2, 4)).status, 403);
+});
+
+test("registration, application, review and account removal", async () => {
+  const user = {
+    name: "Test",
+    lastName: "Testowy",
+    email: "test@o.pl",
+    dateOfBirth: "1990-01-01",
+    password,
+    description: "Konto testowe do smoke testu",
+  };
+  const register = await call("POST", "/auth/register", { body: user });
+  assert.equal(register.status, 201);
+  assert.equal((await login("new", user.email)).status, 200);
+
+  const startDate = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
+  const applied = await call("POST", "/applications", {
+    as: "new",
+    body: { groupId: 3, startDate },
+  });
+  assert.equal(applied.status, 201);
+
+  const mine = await call("GET", "/applications/user", { as: "new" });
+  const { id } = mine.data.applications[0];
+  const review = await call("PUT", `/applications/${id}/review`, {
+    as: "admin",
+    body: { newStatus: 3 },
+  });
+  assert.equal(review.status, 204);
+
+  const groups = await call("GET", "/groups/user", { as: "new" });
+  assert.deepEqual(
+    groups.data.groups.map((group) => group.id),
+    [3]
+  );
+
+  const newPassword = "nowaALA1!";
+  const update = await call("PUT", "/users/profile", {
+    as: "new",
+    body: { ...user, newPassword },
+  });
+  assert.equal(update.status, 200);
+  assert.equal((await login("new", user.email, newPassword)).status, 200);
+
+  const removed = await call("DELETE", "/users/profile", { as: "new" });
+  assert.equal(removed.status, 200);
+});
+
+test("admin creates, updates and deletes a group", async () => {
+  const group = {
+    places: 10,
+    price: 100,
+    description: "Grupa testowa",
+    levelId: 1,
+    day: "sroda",
+    startTime: "10:00",
+    endTime: "11:00",
+    teacherId: 7,
+    languageId: 1,
+  };
+  const created = await call("POST", "/groups", { as: "admin", body: group });
+  assert.equal(created.status, 201);
+  const url = `/groups/${created.data.groupId}`;
+  const updated = await call("PUT", url, {
+    as: "admin",
+    body: { ...group, places: 12 },
+  });
+  assert.equal(updated.status, 200);
+  const fetched = await call("GET", url, { as: "admin" });
+  assert.equal(fetched.data.group.places, 12);
+  assert.equal((await call("DELETE", url, { as: "admin" })).status, 200);
+});
