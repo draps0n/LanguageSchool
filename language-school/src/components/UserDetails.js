@@ -43,10 +43,10 @@ function UserDetails() {
         user.roleId === roles.EMPLOYEE
           ? "employee-card"
           : user.roleId === roles.TEACHER
-          ? "teacher-card"
-          : user.roleId === roles.STUDENT
-          ? "student-card"
-          : ""
+            ? "teacher-card"
+            : user.roleId === roles.STUDENT
+              ? "student-card"
+              : ""
       }`}
     >
       <h1>{t("userDetails")}</h1>

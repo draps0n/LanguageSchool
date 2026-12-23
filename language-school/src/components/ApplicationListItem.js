@@ -35,10 +35,10 @@ const ApplicationListItem = ({
         (application.status.id === applicationStates.REJECTED
           ? "rejected-application"
           : application.status.id === applicationStates.ACCEPTED
-          ? "accepted-application"
-          : application.status.id === applicationStates.PENDING
-          ? "pending-application"
-          : "")
+            ? "accepted-application"
+            : application.status.id === applicationStates.PENDING
+              ? "pending-application"
+              : "")
       }
     >
       <div className="application-summary">

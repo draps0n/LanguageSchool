@@ -65,7 +65,7 @@ const getAvailableGroupsForUser = async (req, res) => {
     }
 
     // Pobranie grup z wolnymi miejscami
-    groups = await groupModel.getAvailableGroupsForUser(studentId);
+    const groups = await groupModel.getAvailableGroupsForUser(studentId);
 
     // Zwrócenie grup
     res.status(200).json({
@@ -363,7 +363,7 @@ const createGroup = async (req, res) => {
   const group = req.body;
 
   // Walidacja grupy
-  error = await validateGroup(group);
+  const error = await validateGroup(group);
   if (error) {
     return res.status(error.code).json({ message: error.message });
   }
@@ -399,7 +399,7 @@ const updateGroup = async (req, res) => {
   }
 
   // Walidacja grupy
-  error = await validateGroup(group);
+  const error = await validateGroup(group);
   if (error) {
     return res.status(error.code).send(error.message);
   }

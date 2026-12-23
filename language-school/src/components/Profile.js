@@ -316,8 +316,8 @@ function Profile() {
         userData.roleId === roles.EMPLOYEE
           ? "employee-card"
           : userData.roleId === roles.TEACHER
-          ? "teacher-card"
-          : "student-card"
+            ? "teacher-card"
+            : "student-card"
       }`}
     >
       <form onSubmit={handleFormSubmit}>
@@ -330,8 +330,8 @@ function Profile() {
                 {userData.roleId === roles.EMPLOYEE
                   ? t("employeeRole")
                   : userData.roleId === roles.TEACHER
-                  ? t("teacherRole")
-                  : t("studentRole")}
+                    ? t("teacherRole")
+                    : t("studentRole")}
               </strong>
             </p>
 

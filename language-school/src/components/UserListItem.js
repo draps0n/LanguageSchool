@@ -18,8 +18,8 @@ function UserListItem({ user }) {
         (user.role.id === roles.EMPLOYEE
           ? "employee-card"
           : user.role.id === roles.TEACHER
-          ? "teacher-card"
-          : "student-card")
+            ? "teacher-card"
+            : "student-card")
       }
       onClick={viewUserDetails}
     >

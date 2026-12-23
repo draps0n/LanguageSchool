@@ -1,6 +1,6 @@
 const { pool } = require("../db/database");
 
-const getAllTeachers = async (callback) => {
+const getAllTeachers = async () => {
   const [results] = await pool.query(
     `SELECT u.id, u.imie, u.nazwisko, u.email, u.data_urodzenia,
     n.przepracowane_godziny, n.stawka_godzinowa

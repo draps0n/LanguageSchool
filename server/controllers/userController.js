@@ -268,7 +268,7 @@ const deleteUser = async (userId) => {
         // Usunięcie pracownika
         await employeeModel.deleteEmployee(userId, connection);
         break;
-      case getRoles().NAUCZYCIEL:
+      case getRoles().NAUCZYCIEL: {
         // Sprawdzenie czy nauczyciel prowadzi jakieś grupy
         const teacherGroups = await groupModel.getTotalTeacherGroups(userId);
         if (teacherGroups > 0) {
@@ -282,6 +282,7 @@ const deleteUser = async (userId) => {
         // Usunięcie nauczyciela
         await teacherModel.deleteTeacher(userId, connection);
         break;
+      }
       default:
         return { status: 400, message: "Invalid role" };
     }
@@ -313,7 +314,7 @@ const updateUserById = async (req, res) => {
 
   try {
     switch (user.roleId) {
-      case getRoles().KURSANT:
+      case getRoles().KURSANT: {
         const { discount } = req.body;
         if (typeof discount !== "boolean") {
           return res
@@ -323,7 +324,8 @@ const updateUserById = async (req, res) => {
 
         await studentModel.updateStudentDiscount(userId, discount ? "t" : "n");
         break;
-      case getRoles().PRACOWNIK_ADMINISTRACYJNY:
+      }
+      case getRoles().PRACOWNIK_ADMINISTRACYJNY: {
         const { salary } = req.body;
 
         if (isNaN(salary) || salary < 0 || salary > 100000) {
@@ -334,7 +336,8 @@ const updateUserById = async (req, res) => {
 
         await employeeModel.updateEmployee(userId, salary);
         break;
-      case getRoles().NAUCZYCIEL:
+      }
+      case getRoles().NAUCZYCIEL: {
         const { hoursWorked, hourlyRate } = req.body;
 
         if (!hourlyRate || isNaN(hourlyRate)) {
@@ -363,6 +366,7 @@ const updateUserById = async (req, res) => {
 
         await teacherModel.updateTeacher(userId, { hoursWorked, hourlyRate });
         break;
+      }
       default:
         return res.status(400).json({ message: "Invalid role" });
     }
