@@ -450,7 +450,7 @@ function Profile() {
                   value={formData.description}
                   onChange={handleChange}
                   error={errors.description}
-                  placeholder={"Wpisz opis"}
+                  placeholder={t("enterDescription")}
                   rows="7"
                   readOnly={!editMode}
                 />
@@ -459,7 +459,7 @@ function Profile() {
                   label={t("discount")}
                   type="checkbox"
                   name="discount"
-                  value={formData.discount}
+                  checked={formData.discount}
                   onChange={handleChange}
                   disabled={true}
                 />

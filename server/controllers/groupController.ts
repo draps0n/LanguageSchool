@@ -379,7 +379,7 @@ const createGroup = async (
 
   // Konwersja miejsc i ceny na liczby
   group.places = parseInt(String(group.places));
-  group.price = parseInt(String(group.price));
+  group.price = Number(group.price);
 
   // Dodanie grupy do bazy
   try {
@@ -418,7 +418,7 @@ const updateGroup = async (
 
   // Konwersja miejsc i ceny na liczby
   group.places = parseInt(String(group.places));
-  group.price = parseInt(String(group.price));
+  group.price = Number(group.price);
 
   try {
     // TODO: Sprawdzenie czy grupa istnieje
@@ -620,7 +620,7 @@ const updateAbsences = async (
     return res.status(400).json({ message: "Student id is required" });
   }
 
-  if (!increment || isNaN(Number(increment))) {
+  if (!increment || !Number.isInteger(Number(increment))) {
     return res.status(400).json({ message: "Increment is required" });
   }
 
@@ -647,7 +647,7 @@ const updateAbsences = async (
       return res.status(404).json({ message: "Student is not in this group" });
     }
 
-    const newAbsences = studentAbsences + increment;
+    const newAbsences = studentAbsences + Number(increment);
     if (newAbsences < 0) {
       return res.status(409).json({ message: "Absences cannot be negative" });
     }

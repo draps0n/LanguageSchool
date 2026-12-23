@@ -147,7 +147,7 @@ function CourseForm() {
           teacherId: response.data.group.teacher.id,
           languageId: response.data.group.language.id,
           levelId: response.data.group.level.id,
-          day: (response.data.group.day as unknown as { name?: string }).name,
+          day: response.data.group.day,
           startTime: response.data.group.startTime,
           endTime: response.data.group.endTime,
           code: response.data.group.language.code,
@@ -284,9 +284,9 @@ function CourseForm() {
 
     // Sprawdzenie czy wprowadzono zmiany
     if (
-      toSend.places === group.places &&
+      Number(toSend.places) === group.places &&
       toSend.description === group.description &&
-      toSend.price === group.price &&
+      Number(toSend.price) === Number(group.price) &&
       toSend.teacherId === group.teacherId &&
       toSend.languageId === group.languageId &&
       toSend.levelId === group.levelId &&
@@ -301,14 +301,19 @@ function CourseForm() {
 
     // Wysłanie danych na serwer
     try {
+      let groupId: number | string | undefined = id;
       if (id) {
         await axios.put(`/groups/${id}`, toSend);
         toast.success(t("groupUpdated"));
       } else {
-        await axios.post("/groups", toSend);
+        const response = await axios.post<{ groupId: number }>(
+          "/groups",
+          toSend
+        );
+        groupId = response.data.groupId;
         toast.success(t("groupAdded"));
       }
-      navigate(`/courses/${id}`);
+      navigate(`/courses/${groupId}`);
     } catch (error) {
       if ((error as ApiError)?.response?.status === 400) {
         toast.error(t("formContainsErrors"));

@@ -16,6 +16,10 @@ const getLevelById = async (id: Id) => {
     [id]
   );
 
+  if (results.length === 0) {
+    return null;
+  }
+
   const level = {
     id: results[0].id,
     name: results[0].nazwa,

@@ -296,3 +296,106 @@ test("requests without a body are rejected as invalid", async () => {
     assert.equal(response.status, 400, url);
   }
 });
+
+test("reported bugs stay fixed", async () => {
+  const group = {
+    places: 10,
+    price: 140.5,
+    description: "Grupa z groszami",
+    levelId: 1,
+    day: "sroda",
+    startTime: "14:00",
+    endTime: "15:00",
+    teacherId: 7,
+    languageId: 1,
+  };
+  const created = await call("POST", "/groups", { as: "admin", body: group });
+  const { groupId } = created.data;
+  const url = `/groups/${groupId}`;
+  const price = async () =>
+    Number((await call("GET", url, { as: "admin" })).data.group.price);
+  assert.equal(await price(), 140.5);
+  await call("PUT", url, { as: "admin", body: { ...group, price: "99.99" } });
+  assert.equal(await price(), 99.99);
+
+  const email = "bugs@o.pl";
+  await call("POST", "/auth/register", {
+    body: {
+      name: "Test",
+      lastName: "Testowy",
+      email,
+      dateOfBirth: "1990-01-01",
+      password,
+      description: "Konto testowe do testu błędów",
+    },
+  });
+  await login("bugs", email);
+  await call("POST", "/applications", {
+    as: "bugs",
+    body: { groupId, startDate: startDate() },
+  });
+  const mine = await call("GET", "/applications/user", { as: "bugs" });
+  const { id } = mine.data.applications[0];
+  const review = await call("PUT", `/applications/${id}/review`, {
+    as: "admin",
+    body: { newStatus: "3" },
+  });
+  assert.equal(review.status, 204);
+  const students = await call("GET", `${url}/students`, { as: "admin" });
+  assert.equal(students.data.students.length, 1);
+
+  const { id: studentId } = students.data.students[0];
+  const absences = (increment) =>
+    call("PUT", `${url}/students/${studentId}/absences`, {
+      as: "teacher",
+      body: { increment },
+    });
+  assert.equal((await absences("2")).data.absences, 2);
+  assert.equal((await absences("1")).data.absences, 3);
+  assert.equal((await absences("1.5")).status, 400);
+
+  const language = await call("PUT", "/languages/999", {
+    as: "admin",
+    body: { name: "brak", code: "xx" },
+  });
+  assert.equal(language.status, 404);
+  assert.equal((await call("GET", "/levels/999", { as: "admin" })).status, 404);
+
+  assert.equal(
+    (await call("DELETE", "/users/profile", { as: "bugs" })).status,
+    200
+  );
+  await call("DELETE", url, { as: "admin" });
+});
+
+test("maximum allowed amounts fit in the database", async () => {
+  const update = async (id, body) =>
+    (await call("PUT", `/users/${id}`, { as: "admin", body })).status;
+  const details = async (id) =>
+    (await call("GET", `/users/${id}`, { as: "admin" })).data;
+
+  assert.equal(await update(7, { hourlyRate: 1000, hoursWorked: 1000 }), 200);
+  const teacher = await details(7);
+  assert.equal(Number(teacher.hourlyRate), 1000);
+  assert.equal(Number(teacher.hoursWorked), 1000);
+
+  assert.equal(await update(1, { salary: 100000 }), 200);
+  assert.equal(Number((await details(1)).salary), 100000);
+
+  const created = await call("POST", "/groups", {
+    as: "admin",
+    body: {
+      places: 10,
+      price: 1000,
+      description: "Grupa z najwyższą ceną",
+      levelId: 1,
+      day: "sroda",
+      startTime: "16:00",
+      endTime: "17:00",
+      teacherId: 7,
+      languageId: 1,
+    },
+  });
+  assert.equal(created.status, 201);
+  await call("DELETE", `/groups/${created.data.groupId}`, { as: "admin" });
+});
