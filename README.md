@@ -106,7 +106,7 @@ Czasami podczas instalacji zależności dla frontendu, może pojawić się błą
 
 ## Praca nad kodem
 
-W katalogu głównym oraz w `server` i `language-school` należy raz uruchomić `npm install`. Instalacja w katalogu głównym włącza hook `pre-push`, który sprawdza kod ESLintem i Prettierem. Ręcznie: `npm run lint`, `npm run format`.
+W katalogu głównym oraz w `server` i `language-school` należy raz uruchomić `npm install`. Instalacja w katalogu głównym włącza hook `pre-push`, który sprawdza kod ESLintem, Prettierem i TypeScriptem. Ręcznie: `npm run lint`, `npm run format`, `npm run typecheck`. Backend jest w TypeScripcie i Node uruchamia go bezpośrednio, bez budowania.
 
 ## Smoke test API
 
