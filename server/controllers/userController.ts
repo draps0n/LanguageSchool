@@ -406,6 +406,13 @@ const updateUserById = async (
   }
 };
 
+const isAmount = (value: unknown, max: number) =>
+  value !== undefined &&
+  value !== null &&
+  value !== "" &&
+  Number(value) >= 0 &&
+  Number(value) <= max;
+
 const registerUserByAdmin = async (
   req: Request<object, unknown, AdminRegisterBody>,
   res: Response
@@ -463,6 +470,22 @@ const registerUserByAdmin = async (
     user.roleId !== getRoles().NAUCZYCIEL
   ) {
     return res.status(400).send("Invalid role");
+  }
+
+  if (
+    user.roleId === getRoles().PRACOWNIK_ADMINISTRACYJNY &&
+    !isAmount(user.salary, 100000)
+  ) {
+    return res.status(400).send("Salary must be a number between 0 and 100000");
+  }
+
+  if (
+    user.roleId === getRoles().NAUCZYCIEL &&
+    !(isAmount(user.hourlyRate, 1000) && isAmount(user.hoursWorked, 1000))
+  ) {
+    return res
+      .status(400)
+      .send("Hourly rate and hours worked must be between 0 and 1000");
   }
 
   // Sprawdzenie czy użytkownik o podanym emailu już istnieje

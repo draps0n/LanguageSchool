@@ -402,3 +402,41 @@ test("maximum allowed amounts fit in the database", async () => {
   assert.equal(created.status, 201);
   await call("DELETE", `/groups/${created.data.groupId}`, { as: "admin" });
 });
+
+test("admin registration validates amounts", async () => {
+  const register = async (email, data) =>
+    (
+      await call("POST", "/users", {
+        as: "admin",
+        body: {
+          name: "Test",
+          lastName: "Testowy",
+          email,
+          dateOfBirth: "1990-01-01",
+          password,
+          ...data,
+        },
+      })
+    ).status;
+  const employee = (salary) => ({ roleId: 1, salary });
+  const teacher = (hourlyRate, hoursWorked) => ({
+    roleId: 3,
+    hourlyRate,
+    hoursWorked,
+  });
+
+  for (const data of [
+    employee(undefined),
+    employee(-1),
+    employee(100001),
+    employee("dużo"),
+    teacher(-1, 0),
+    teacher(1001, 0),
+    teacher(50, undefined),
+    teacher(50, 1001),
+  ]) {
+    assert.equal(await register("zly@o.pl", data), 400, JSON.stringify(data));
+  }
+  assert.equal(await register("pracownik@o.pl", employee("5000")), 201);
+  assert.equal(await register("nauczyciel@o.pl", teacher("100", "0")), 201);
+});
